@@ -18,6 +18,15 @@ from .index import BrainIndex, _safe_rel, _strip_frontmatter, parse_frontmatter
 from .llm import answer_question, get_llm, summarize_merge
 
 settings = Settings()
+
+# 보안 가드(fail-closed): 외부 노출 서버이므로 SB_API_KEY 없이는 기동을 거부한다.
+# 키가 비면 require_api_key가 모든 쓰기 라우트를 무인증으로 통과시키므로, 시작 시점에 중단한다.
+if not settings.api_key:
+    raise RuntimeError(
+        "SB_API_KEY가 설정되지 않았습니다. 외부 노출 서버는 API 키 없이 기동할 수 없습니다. "
+        ".env에 SB_API_KEY=<32자 이상 랜덤>을 설정하세요."
+    )
+
 embedder = get_embedder(settings)
 brain = BrainIndex(settings, embedder)
 
